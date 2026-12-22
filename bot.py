@@ -236,10 +236,13 @@ class Bot:
                         continue
                     placed += 1
                     order = res.get("order", {})
+                    fees = float(order.get("fees") or 0)
                     self.log("entry", symbol=sym, notional=round(notional, 2),
                              client_order_id=cid, status=order.get("status"),
                              filled_qty=order.get("filled_qty"),
-                             fees=order.get("fees"))
+                             fees=order.get("fees"),
+                             fee_bps=round(fees / notional * 10000, 2)
+                             if notional else None)
                     break
                 time.sleep(ORDER_GAP_SEC)
         for wait in (15, 30, 45):
