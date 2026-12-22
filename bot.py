@@ -381,7 +381,12 @@ class Bot:
                 equity = float(self.venue.account()["equity"])
                 self.advance_split(equity)
                 continue
+            try:
+                locked_equity = float(self.venue.account()["equity"])
+            except Exception:
+                locked_equity = None
             self.log("locked_heartbeat", split=self.state["split"],
+                     equity=locked_equity,
                      seconds_to_boundary=int((split_end - now).total_seconds()))
             time.sleep(min(300.0, max(10.0, (split_end - now).total_seconds())))
 
