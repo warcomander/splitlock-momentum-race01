@@ -23,9 +23,11 @@ orders can still be rejected by a venue restart, and orders are capped at
 - Always-long equal-weight basket BTC/ETH/SOL. On a cash-only venue this
   long-only variant beat every signal-gated variant; waiting for positive
   momentum tested far worse.
-- Target exposure 1.5x equity with a 2.5% volatility cap, then capped at
-  0.98x by available cash. Six small tranches per symbol, 6 seconds apart,
-  rejected tranches retried once at half size (18 entry fills per split,
+- Target exposure 1.0x equity (the honest cash-only maximum; there is no
+  leverage to ask for) with a 2.5% volatility cap, then capped at 0.98x by
+  available cash. Seven small tranches per symbol (~$4.7k each, under the
+  volume-cap-safe size), 6 seconds apart, rejected tranches retried once
+  at half size (21 entry fills per split,
   clearing the 10-fill gate with room to spare).
 - TP-lock at +0.8% split equity: flatten everything and stay flat for the
   rest of that split. Stop at -3% per split. Forced flatten 20 minutes
@@ -39,7 +41,7 @@ orders can still be rejected by a venue restart, and orders are capped at
   monotonic counter, and state survives watchdog restarts.
 
 Tournament headline (median MPPM, P(MPPM > 0), 10 bps/side): SPLITLOCK
-long-only at 1.5x with TP-lock +0.8% and stop -3% scored +1.27 / 0.59
+long-only at full cash exposure with TP-lock +0.8% and stop -3% scored +1.27 / 0.59
 (+0.95 / 0.55 at 20 bps/side), versus the starter-like momentum bot at
 about 0.00 / 0.24.
 

@@ -14,8 +14,9 @@ at split boundaries, so consistency across both splits beats one explosion.
   * Always-long equal-weight basket BTC/ETH/SOL (long-only is the best
     variant that can actually run on a cash-only venue; waiting for a
     positive momentum signal tested far worse).
-  * Target exposure 1.5x equity with a 2.5% volatility cap, then capped
-    at 0.98x by available cash. Six small tranches per symbol (~$5.4k),
+  * Target exposure 1.0x equity (honest cash-only maximum) with a 2.5%
+    volatility cap, then capped at 0.98x by available cash. Seven small
+    tranches per symbol (~$4.7k, under the $5k volume-cap-safe size),
     6s apart, rejected tranches retried once at half size.
   * TP-lock: split return >= +0.8% -> flatten everything and stay flat
     for the rest of that split. Stop at -3% per split.
@@ -55,13 +56,13 @@ SYMBOLS = ["BTC-USD", "ETH-USD", "SOL-USD"]
 SPLIT1_START = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
 SPLIT2_START = datetime(2026, 12, 23, 0, 0, tzinfo=timezone.utc)
 RACE_END = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)
-BASE_EXPOSURE = 1.5
+BASE_EXPOSURE = 1.0
 CASH_CAP = 0.98
 PROTECT_EXPOSURE = 0.05
 TP_LOCK = 0.008
 SPLIT_STOP = -0.03
 VOL_CAP = 0.025
-TRANCHES = 6
+TRANCHES = 7
 ORDER_GAP_SEC = 6.0
 POLL_SEC = 45
 UA = "curl/8.0"
@@ -215,7 +216,7 @@ class Bot:
                 if abs(float(p.get("qty") or 0)) > 1e-12]
 
     def enter(self, exposure: float, equity: float) -> bool:
-        """Six small tranches per symbol; retry a rejected tranche once at
+        """Seven small tranches per symbol; retry a rejected tranche once at
         half size; only report success once real positions exist."""
         per_tranche = equity * exposure / (len(SYMBOLS) * TRANCHES)
         placed = 0

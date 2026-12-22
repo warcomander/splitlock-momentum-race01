@@ -33,17 +33,20 @@ def main() -> int:
     # Decision core
     calm = [0.001, -0.001] * 12
     wild = [0.02, -0.02] * 12
-    check("volcap calm keeps 1.5", bot.vol_capped_exposure(calm) == 1.5)
-    check("volcap wild shrinks", 0.3 <= bot.vol_capped_exposure(wild) < 1.5)
-    check("cash cap 0.98", bot.effective_exposure(1.5) == 0.98)
+    check("volcap calm keeps 1.0", bot.vol_capped_exposure(calm) == 1.0)
+    check("volcap wild shrinks", 0.3 <= bot.vol_capped_exposure(wild) < 1.0)
+    check("cash cap 0.98", bot.effective_exposure(1.0) == 0.98)
     check("cash cap passthrough", bot.effective_exposure(0.05) == 0.05)
     check("split2 protect", bot.split2_exposure(0.005, calm) == 0.05)
-    check("split2 gamble ignores volcap", bot.split2_exposure(-0.01, wild) == 1.5)
-    check("split2 normal volcapped", bot.split2_exposure(0.002, wild) < 1.5)
+    check("split2 gamble ignores volcap", bot.split2_exposure(-0.01, wild) == 1.0)
+    check("split2 normal volcapped", bot.split2_exposure(0.002, wild) < 1.0)
     check("tp lock at +0.8%", bot.should_lock(0.008) == "tp_lock")
     check("no lock at +0.79%", bot.should_lock(0.0079) is None)
     check("stop at -3%", bot.should_lock(-0.03) == "split_stop")
     check("tranches give >=12 fills", bot.TRANCHES * len(bot.SYMBOLS) >= 12)
+    check("tranche <= $5k at full exposure",
+          100000 * bot.effective_exposure(1.0) / (bot.TRANCHES * len(bot.SYMBOLS)) <= 5000)
+    check("exposure never above 1.0", bot.BASE_EXPOSURE <= 1.0)
 
     # Bind nonce: deterministic, exact shape
     n1 = compute_bind_nonce("predicted-crypto-race-01", "acct", "agt_x")
